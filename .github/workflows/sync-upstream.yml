@@ -20,14 +20,18 @@ jobs:
           ref: main
           fetch-depth: 0
 
-      - name: Add upstream remote and fetch
+      - name: Fetch upstream
         run: |
           git remote add upstream https://github.com/DRDRDRRDDRDR/huangguo-web.git
           git fetch upstream main
 
-      - name: Force sync main to fork
+      - name: Merge upstream into fork
         run: |
-          git checkout main
-          git reset --hard upstream/main
-          # 注意：force push 会用上游内容覆盖你 fork 上的本地提交
-          git push origin main --force
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # 用 merge 而非 reset --hard + force push：
+          # 1) 保留 fork 上独有的 workflow 文件（否则下次同步会把本文件自己删掉）
+          # 2) -X ours：万一上游和 fork 改了同一文件，保留 fork 本地版本
+          #    如果你想完全跟随上游，把 -X ours 去掉即可
+          git merge upstream/main --no-edit -X ours
+          git push origin main
