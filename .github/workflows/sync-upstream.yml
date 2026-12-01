@@ -1,0 +1,33 @@
+name: Sync fork with upstream
+
+on:
+  # 每小时整点同步一次（cron 使用 UTC 时间）
+  schedule:
+    - cron: '0 * * * *'
+  # 允许在 Actions 页面手动点击触发
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout fork (main)
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Add upstream remote and fetch
+        run: |
+          git remote add upstream https://github.com/DRDRDRRDDRDR/huangguo-web.git
+          git fetch upstream main
+
+      - name: Force sync main to fork
+        run: |
+          git checkout main
+          git reset --hard upstream/main
+          # 注意：force push 会用上游内容覆盖你 fork 上的本地提交
+          git push origin main --force
