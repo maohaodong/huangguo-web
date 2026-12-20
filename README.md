@@ -21,7 +21,7 @@
 
 - 首页：https://drdrdrrddrdr.github.io/huangguo-web/
 - 播放页：https://drdrdrrddrdr.github.io/huangguo-web/play.html?id=7460&ep=1
-- Worker API：https://huangguo-parser.13681235735.workers.dev
+- Worker API：https://hg.drnotdq.top
 
 ## 接口一览
 
@@ -146,7 +146,7 @@ npx wrangler deploy
 
 | Worker | 地址 |
 |---|---|
-| 主 | https://huangguo-parser.13681235735.workers.dev |
+| 主 | https://hg.drnotdq.top |
 | 2 | https://hg-parser-2.13681235735.workers.dev |
 | 3 | https://hg-parser-3.13681235735.workers.dev |
 
@@ -196,3 +196,23 @@ npx wrangler deploy
 部署瞬间的兼容处理：未携带 proof 的请求按宽容放行，带了就必须有效。这样老缓存页面的用户不会在发布那一刻被整体拒绝，前端静默换到 proof 后自动进入严格模式。
 
 实测：真实信号签发 100 分 proof，带 proof 访问业务接口 200；空信号、全零伪造、匀速无抖动轨迹三种场景全部 403；伪造 proof 403。
+
+---
+
+## ⚠️ 请自行部署（不要共用我的接口）
+
+本仓库在线站点只是演示。Worker 的解析接口**仅授权本人站点使用**，请不要把你的 App / 站点指向我的 Worker。
+
+自己用请务必：
+1. 自己注册一个 Cloudflare 账号；
+2. 把 `worker/index.js` + `wrangler.toml` 部署成你自己的 Worker（`npx wrangler deploy`）；
+3. 给这个 Worker 挂你自己的自定义子域（Workers & Pages → 你的 Worker → Settings → Domains & Routes → Add Custom Domain）；
+4. 把 `app.js` 第 11 行的 `WORKER` 常量改成你自己的域名，再部署前端。
+
+直接白嫖我接口的客户端会被限速，并且它请求的每一张图片都会被替换成下面这张提示图：
+
+![请支持项目](please-support.png)
+
+## ⭐ 支持项目
+
+如果这个项目帮到你，请给仓库点个 Star：**https://github.com/DRDRDRRDDRDR/huangguo-web**
