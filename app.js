@@ -128,7 +128,9 @@ function shapeResponse(path, raw) {
   // 分类 / 搜索 / 榜单：items -> list
   if (d.items) {
     const pg = d.pagination || {};
-    return { list: d.items.map(fromItem), total: pg.total || 0, page: pg.page || 1 };
+    const _size = pg.size || 50;
+    const _pages = pg.pages || (pg.total ? Math.ceil(pg.total / _size) : 1);
+    return { list: d.items.map(fromItem), total: pg.total || 0, page: pg.page || 1, pagecount: _pages };
   }
   if (d.id) return { list: [fromItem(d)], total: 1 };
   return raw;
@@ -138,15 +140,20 @@ function shapeResponse(path, raw) {
 async function api(path, options) {
   const target = translatePath(path);
   const url = SITE + '/api' + target;
+  // 先试直连源站（海外/能直连的机器走这条最快），4 秒超时
+  const ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+  const to = ctrl ? setTimeout(function(){ ctrl.abort(); }, 4000) : null;
   try {
-    const r = await fetch(url, Object.assign({ headers: Object.assign({}, UA_HEADERS) }, options || {}));
+    const r = await fetch(url, Object.assign({ signal: ctrl ? ctrl.signal : undefined, headers: Object.assign({}, UA_HEADERS) }, options || {}));
+    if (to) clearTimeout(to);
     if (!r.ok) throw Error('HTTP ' + r.status);
     return shapeResponse(path, await r.json());
   } catch (e) {
-    // 直连失败才回落 Worker，路径用原始的 Worker 风格
-    const r2 = await fetch(WORKER + '/api' + path, Object.assign({ headers: Object.assign({}, UA_HEADERS) }, options || {}));
+    if (to) clearTimeout(to);
+    // 直连失败（国内机器基本都不通）：经 Worker /raw 反代源站 JSON，结构与直连一致
+    const r2 = await fetch(WORKER + '/raw?url=' + encodeURIComponent(url), Object.assign({ headers: Object.assign({}, UA_HEADERS) }, options || {}));
     if (!r2.ok) throw e;
-    return await r2.json();
+    return shapeResponse(path, await r2.json());
   }
 }
 
